@@ -28,4 +28,8 @@ No other service in this checkout consumes `OrderPlacedEvent.TotalAmount`, and t
 
 - Repeated the same POST against PostgreSQL-backed Notification.API: the stored `orderTotal` was `149.99` both times, and the subject and browser preview changed from `$1.50` to `$149.99`.
 - `dotnet test src/Services/Notification/Notification.Tests --nologo`: 1 passed, 0 failed. The regression test checks the dollar amount in the subject and HTML body.
-- Chrome screenshots on the lab machine: `~/b2-shots/before.png` (`$1.50`) and `~/b2-shots/after.png` (`$149.99`). The screenshots are not committed.
+- Browser previews of the notification created by the lab POST, rendered by the original formatter (from `5557c98`) and by the fixed formatter:
+
+| Before (`$1.50`) | After (`$149.99`) |
+| --- | --- |
+| ![Before: total shows $1.50](docs/screenshots/order-confirmation-before.png) | ![After: total shows $149.99](docs/screenshots/order-confirmation-after.png) |
