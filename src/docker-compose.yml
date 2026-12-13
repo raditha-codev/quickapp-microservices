@@ -48,12 +48,18 @@ services:
       dockerfile: Services/Order/Order.API/Dockerfile
     ports:
       - "5003:5003"
-    depends_on:
-      - postgres
-      - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=postgres;Database=orderdb;Username=postgres;Password=postgres
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/orders.db
+      # Tokens come from the QuickApp monolith on the host, reachable from containers, e.g.
+      #   OIDC__AllowInsecureHttp=true dotnet run --project QuickApp.Server --launch-profile http --urls http://0.0.0.0:5225
+      - Auth__Authority=http://host.docker.internal:5225/
+      - Auth__ValidIssuer=http://localhost:5225/
+      - Auth__RequireHttpsMetadata=false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - order_data:/app/data
 
   product-service:
     build:
@@ -101,3 +107,4 @@ services:
 
 volumes:
   postgres_data:
+  order_data:

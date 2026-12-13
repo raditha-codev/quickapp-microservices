@@ -110,3 +110,16 @@ dotnet run
 | [`app_dotnet_angular_containerized_decomposition_microfrontends`](https://github.com/Cognition-Partner-Workshops/app_dotnet_angular_containerized_decomposition_microfrontends) | Angular micro-frontends target |
 | [`app_dotnet_angular_containerized_decomposition_iac`](https://github.com/Cognition-Partner-Workshops/app_dotnet_angular_containerized_decomposition_iac) | App-specific Helm charts |
 | [`platform-engineering-shared-services`](https://github.com/Cognition-Partner-Workshops/platform-engineering-shared-services) | Shared EKS cluster and platform infra |
+
+## Order Service
+
+Extracted from the QuickApp monolith (`src/Services/Order`). Owns orders and order lines in its own SQLite database; customers, products and cashiers are referenced by id.
+
+- API: `GET/POST /api/orders`, `GET/PUT/DELETE /api/orders/{id}`, health at `/healthz`
+- Contracts: `Shared.Contracts/DTOs/Orders`, events `OrderCreatedEvent` / `OrderDeletedEvent` (published via `IIntegrationEventPublisher`; logging publisher until a broker is wired in)
+- Auth: `/api/orders` requires a bearer token issued by the monolith (OpenIddict) with audience `order-service`. Configure `Auth:Authority` (monolith URL for discovery), optionally `Auth:ValidIssuer` and `Auth:RequireHttpsMetadata`.
+- Demo data: set `SeedDemoData=true` to seed two orders into an empty database (off by default so migrated data never collides with it).
+- Tests: `dotnet test src/Services/Order/Order.Tests`
+- Docker: `docker build -f src/Services/Order/Order.API/Dockerfile src`
+
+The monolith consumes this repo as a git submodule and runs both services together with its own `docker-compose.yml`.
