@@ -34,6 +34,12 @@ public class OrdersController(IOrderService orderService, ILogger<OrdersControll
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request,
         CancellationToken cancellationToken)
     {
+        if (request.Details.Any(d => d is null))
+        {
+            ModelState.AddModelError(nameof(request.Details), "Order lines cannot be null.");
+            return ValidationProblem(ModelState);
+        }
+
         var order = new CustomerOrder
         {
             CustomerId = request.CustomerId,
