@@ -51,6 +51,12 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__DefaultConnection=Data Source=/app/data/orders.db
+      # Tokens come from the QuickApp monolith running on the host (http://localhost:5225 with OIDC__AllowInsecureHttp=true).
+      - Auth__Authority=http://host.docker.internal:5225/
+      - Auth__ValidIssuer=http://localhost:5225/
+      - Auth__RequireHttpsMetadata=false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - order_data:/app/data
 
