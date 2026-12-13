@@ -48,12 +48,11 @@ services:
       dockerfile: Services/Order/Order.API/Dockerfile
     ports:
       - "5003:5003"
-    depends_on:
-      - postgres
-      - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=postgres;Database=orderdb;Username=postgres;Password=postgres
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/orders.db
+    volumes:
+      - order_data:/app/data
 
   product-service:
     build:
@@ -101,3 +100,4 @@ services:
 
 volumes:
   postgres_data:
+  order_data:

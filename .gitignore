@@ -35,3 +35,8 @@ docker-compose.override.local.yml
 .env
 .env.local
 appsettings.*.local.json
+
+## SQLite
+*.db
+*.db-shm
+*.db-wal
