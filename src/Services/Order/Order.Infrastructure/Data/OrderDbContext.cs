@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Order.Domain.Entities;
 
 namespace Order.Infrastructure.Data;
@@ -12,6 +13,12 @@ public class OrderDbContext : DbContext
     public DbSet<CustomerOrder> Orders => Set<CustomerOrder>();
 
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // SQLite does not store DateTimeKind; all timestamps are written as UTC.
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -79,3 +86,7 @@ public class OrderDbContext : DbContext
         }
     }
 }
+
+internal sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
+    v => v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : DateTime.SpecifyKind(v, DateTimeKind.Utc),
+    v => DateTime.SpecifyKind(v, DateTimeKind.Utc));

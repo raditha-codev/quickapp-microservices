@@ -94,6 +94,37 @@ public class OrdersApiTests : IClassFixture<OrderApiFactory>
     }
 
     [Fact]
+    public async Task CreateOrder_WithNullLine_ReturnsBadRequest()
+    {
+        var response = await _client.PostAsync("/api/orders", JsonContent.Create(new
+        {
+            customerId = 1,
+            details = new object?[] { null }
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetOrder_ReturnsSameAmountsAndUtcTimestampsAsCreate()
+    {
+        var request = new CreateOrderRequest
+        {
+            CustomerId = 40,
+            Discount = 0.125m,
+            Details = [new() { ProductId = 1, UnitPrice = 10.555m, Quantity = 3, Discount = 0.005m }]
+        };
+
+        var created = await (await _client.PostAsJsonAsync("/api/orders", request)).Content.ReadFromJsonAsync<OrderDto>();
+        var fetched = await _client.GetFromJsonAsync<OrderDto>($"/api/orders/{created!.Id}");
+
+        Assert.Equal(created.Total, fetched!.Total);
+        Assert.Equal(created.Details[0].UnitPrice, fetched.Details[0].UnitPrice);
+        Assert.Equal(DateTimeKind.Utc, fetched.CreatedDate.Kind);
+        Assert.Equal(created.CreatedDate, fetched.CreatedDate);
+    }
+
+    [Fact]
     public async Task HealthCheck_ReportsHealthy()
     {
         var response = await _client.GetAsync("/healthz");
