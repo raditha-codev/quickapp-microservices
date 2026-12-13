@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Order.API.Mapping;
 using Order.Domain.Entities;
@@ -7,6 +8,7 @@ using Shared.Contracts.DTOs.Orders;
 namespace Order.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/orders")]
 public class OrdersController(IOrderService orderService, ILogger<OrdersController> logger) : ControllerBase
 {

@@ -13,7 +13,7 @@ public class OrdersApiTests : IClassFixture<OrderApiFactory>
     public OrdersApiTests(OrderApiFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
+        _client = factory.CreateAuthenticatedClient();
     }
 
     private static CreateOrderRequest NewOrder(int customerId, string? cashierId = "cashier-1") => new()
@@ -125,9 +125,31 @@ public class OrdersApiTests : IClassFixture<OrderApiFactory>
     }
 
     [Fact]
+    public async Task Orders_RequireAToken()
+    {
+        var anonymous = _factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/orders")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.PostAsJsonAsync("/api/orders", NewOrder(customerId: 50))).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("another-api", OrderApiFactory.Issuer)]
+    [InlineData(OrderApiFactory.Audience, "https://attacker.test/")]
+    public async Task Orders_RejectTokensForOtherAudiencesOrIssuers(string audience, string issuer)
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", OrderApiFactory.CreateToken(audience, issuer));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/orders")).StatusCode);
+    }
+
+    [Fact]
     public async Task HealthCheck_ReportsHealthy()
     {
-        var response = await _client.GetAsync("/healthz");
+        var response = await _factory.CreateClient().GetAsync("/healthz");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }

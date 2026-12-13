@@ -117,6 +117,8 @@ Extracted from the QuickApp monolith (`src/Services/Order`). Owns orders and ord
 
 - API: `GET/POST /api/orders`, `GET/PUT/DELETE /api/orders/{id}`, health at `/healthz`
 - Contracts: `Shared.Contracts/DTOs/Orders`, events `OrderCreatedEvent` / `OrderDeletedEvent` (published via `IIntegrationEventPublisher`; logging publisher until a broker is wired in)
+- Auth: `/api/orders` requires a bearer token issued by the monolith (OpenIddict) with audience `order-service`. Configure `Auth:Authority` (monolith URL for discovery), optionally `Auth:ValidIssuer` and `Auth:RequireHttpsMetadata`.
+- Demo data: set `SeedDemoData=true` to seed two orders into an empty database (off by default so migrated data never collides with it).
 - Tests: `dotnet test src/Services/Order/Order.Tests`
 - Docker: `docker build -f src/Services/Order/Order.API/Dockerfile src`
 
